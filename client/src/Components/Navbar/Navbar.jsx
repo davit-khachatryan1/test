@@ -109,11 +109,11 @@ const Navbar = ({ setShowSidebar, showSidebar, open, setOpen }) => {
 
   /////////////////////////////////////////// USE EFFECTS ////////////////////////////////////////////
   useEffect(() => {
-    var timer = setInterval(() => setDate(new Date()), 1000);
+    const timer = setInterval(() => setDate(new Date()), 1000);
     return function cleanup() {
       clearInterval(timer);
     };
-  });
+  }, []);
   useEffect(() => {
     dispatch(getNotifications());
     dispatch(getTasks());
@@ -127,6 +127,17 @@ const Navbar = ({ setShowSidebar, showSidebar, open, setOpen }) => {
   const handleChangePasswordOpen = () => {
     setOpenPasswordChange(true);
   };
+
+  const timeZone =
+    new Intl.DateTimeFormat(undefined, {
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+      timeZoneName: "short",
+    })
+      .formatToParts(date)
+      .find((part) => part.type === "timeZoneName")?.value ||
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   return (
     <div className={`${pathname.includes('/client/') || pathname.includes('download') ? 'invisible' : 'visible'}`}>
@@ -144,8 +155,10 @@ const Navbar = ({ setShowSidebar, showSidebar, open, setOpen }) => {
               <PiList className="text-[25px]" />
             </IconButton>
             <div>
-              <p className="text-sky-400 text-xl gap-1 flex items-center">
-                <PiTimerLight className="text-[25px]" /> {date.toLocaleTimeString()}
+              <p className="text-sky-400 text-xl gap-2 flex items-center">
+                <PiTimerLight className="text-[25px]" />
+                <span>{date.toLocaleTimeString()}</span>
+                <span className="text-sm text-slate-500">• {timeZone}</span>
               </p>
             </div>
           </div>
